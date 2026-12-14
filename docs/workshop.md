@@ -20,6 +20,11 @@ je verdergaat. Deelnemers zijn product owners: agents stellen voor, maar jij
 bepaalt scope, acceptatiecriteria en goedkeuring. Start Copilot zonder
 `--yolo` en beoordeel tool- en terminaltoestemmingen zelf.
 
+Na elke generatie staat hieronder een commitcheckpoint. Stage eerst alleen de
+bestanden die bij die stap horen en bekijk ze met `git diff --cached`: gewone
+`git diff` toont nieuwe, nog niet gestagede bestanden niet. Commit pas nadat
+je de volledige diff hebt gecontroleerd.
+
 ---
 
 # Fase 1 · Omgeving
@@ -114,6 +119,21 @@ stap 3.
 
 **Controlepunt:** beide initialisaties zijn voltooid; je weet waar de
 OpenSpec-change en Squad-teamartefacten worden opgeslagen.
+
+### Commitcheckpoint: OpenSpec en Squad initialiseren
+
+Bekijk welke bestanden nieuw zijn en stage alleen de output van deze
+initialisaties. Laat paden weg die niet zijn aangemaakt:
+
+```bash
+git status --short
+git add openspec .agents .github .squad
+git diff --cached --stat
+git diff --cached
+git commit -m "Initialize OpenSpec and Squad"
+```
+
+De staged diff toont ook de nieuwe bestanden. Controleer die vóór je commit.
 
 ---
 
@@ -269,6 +289,19 @@ bewust aan in een geïsoleerde omgeving nadat je de gevolgen begrijpt.
 **Controlepunt:** het roster, de charters, teamafspraken en GPT-modelvoorkeuren
 zijn nagekeken en opgeslagen. Er is nog geen To-Do-appcode.
 
+### Commitcheckpoint: Squad-team aanmaken
+
+Bekijk de nieuwe en gewijzigde roster-, charter-, model- en routingbestanden
+in de staged diff. Commit alleen nadat je de inhoud hebt gecontroleerd:
+
+```bash
+git status --short
+git add .squad
+git diff --cached --stat
+git diff --cached -- .squad
+git commit -m "Add initial Squad team"
+```
+
 ---
 
 # Fase 3 · Specificeren, bouwen en draaien
@@ -287,8 +320,11 @@ onafhankelijke acties, refresh, SSR, toegankelijkheid en opslagfouten.
 
 Stel bij onduidelijkheid vragen in plaats van gedrag te verzinnen. Specificeer
 hoe onleesbare opslag veilig wordt afgehandeld zonder data stilzwijgend te
-overschrijven. Houd de implementatie POC-klein: voeg geen producteisen of
-productie-infrastructuur toe. Verdeel het werk over frontend, domein en
+overschrijven. Bestaande menuopties uit de TanStack-boilerplate die niet
+relevant zijn voor de To-Do-app mogen worden verwijderd. Gebruik
+shadcn/ui-componenten en Tailwind CSS voor de UI en pas het Ocean
+thema toe. Houd de implementatie POC-klein: voeg geen producteisen
+of productie-infrastructuur toe. Verdeel het werk over frontend, domein en
 tester. De tester doet alleen een korte smoketest van de happy path; maak
 geen uitgebreide teststrategie of coverage-doel. Maak nog geen appcode. Toon
 alle artefacten voor mijn review en wacht op mijn goedkeuring.
@@ -304,7 +340,15 @@ goedgekeurde specificatie. Beslis expliciet over fout- en herstelgedrag.
 ```bash
 openspec status --change build-todo
 openspec validate build-todo --strict
+git status --short
+git add openspec/changes/build-todo
+git diff --cached --stat
+git diff --cached -- openspec/changes/build-todo
 ```
+
+Stage de change voordat je de diff bekijkt, zodat ook nieuw gegenereerde
+bestanden zichtbaar zijn. Beoordeel deze staged diff in stap 6; commit nog
+niet.
 
 **Wat dit doet:** de architect zet de productintentie om in reviewbare
 OpenSpec-artefacten. De validatie controleert structuur, niet of de inhoud
@@ -332,6 +376,18 @@ agents mogen niet namens jou goedkeuren.
 
 **Controlepunt:** jij hebt de change handmatig goedgekeurd en meldt dat
 expliciet in de Copilot-sessie. Er is nog geen implementatie gestart.
+
+### Commitcheckpoint: goedgekeurde OpenSpec-change
+
+Na je expliciete goedkeuring, werk de staged diff bij en controleer die nog
+een keer. Commit alleen de goedgekeurde change:
+
+```bash
+git add openspec/changes/build-todo
+git diff --cached --stat
+git diff --cached -- openspec/changes/build-todo
+git commit -m "Add reviewed To-Do OpenSpec change"
+```
 
 ## Stap 7: maak de TanStack Start-starter en activeer Intent
 
@@ -418,6 +474,19 @@ het lockfile legt de geïnstalleerde packageversies vast.
 
 **Controlepunt:** de starter start, Intent toont beschikbare skills en het
 lockfile staat in `todo-app/`.
+
+### Commitcheckpoint: TanStack-starter en Intent
+
+Stage de starter, het lockfile en de Intent-configuratie voordat je de diff
+bekijkt. Zo zijn ook de nieuw aangemaakte bestanden zichtbaar:
+
+```bash
+git status --short
+git add todo-app
+git diff --cached --stat
+git diff --cached -- todo-app
+git commit -m "Add TanStack starter and Intent setup"
+```
 
 ## Stap 8: implementeer de goedgekeurde change met Squad
 
@@ -511,18 +580,30 @@ git status --short
 git diff --stat
 ```
 
-Stage alleen de bedoelde bestanden, inclusief de OpenSpec-change, app en
-lockfile. Controleer de staged wijzigingen:
+Na de geslaagde smoke test stage je alleen de bedoelde appbestanden. Stage
+vóór je commit zodat de diff alle nieuwe en gewijzigde bestanden toont.
+Controleer de volledige staged diff, niet alleen de bestandsnamen:
 
 ```bash
-git add openspec .agents .squad .github todo-app
+git status --short
+git add todo-app
 git diff --cached --stat
+git diff --cached
+git commit -m "Implement approved To-Do change"
 ```
 
-Laat niet-bestaande mappen weg. Controleer op geheimen en onbedoelde
-wijzigingen; commit pas na jouw review. Archiveer daarna de afgeronde change
-met de `openspec-archive-change`-skill, controleer de bijgewerkte
-hoofd-specs en archiveerwijzigingen, en commit die afzonderlijk.
+Neem geen niet-gerelateerde logs of lokale instellingen mee. Controleer op
+geheimen en onbedoelde wijzigingen vóór je commit. Archiveer daarna de afgeronde
+change met de `openspec-archive-change`-skill en controleer de bijgewerkte
+hoofd-specs en gearchiveerde change. Commit de archiveerwijzigingen apart:
+
+```bash
+git status --short
+git add openspec/specs openspec/changes/archive
+git diff --cached --stat
+git diff --cached -- openspec
+git commit -m "Archive completed To-Do change"
+```
 
 **Controlepunt:** de review is door jou geaccepteerd, bekende risico's zijn
 zichtbaar en de change is pas gearchiveerd nadat app en OpenSpec-artefacten
@@ -567,6 +648,20 @@ Controleer dat het bestaande roster en de eerdere teamafspraken behouden
 zijn. De registry houdt doorgaans het actieve roster bij; het history-bestand
 legt castingwijzigingen vast.
 
+### Commitcheckpoint: Scrum Master toevoegen
+
+Stage de nieuwe rol en de bijbehorende roster- en routingwijzigingen. Stage
+alleen paden die bij deze rol zijn gewijzigd; controleer de staged diff op
+onbedoelde wijzigingen voordat je commit:
+
+```bash
+git status --short
+git add .squad/agents .squad/casting .squad/config.json .squad/team.md .squad/routing.md .squad/decisions.md
+git diff --cached --stat
+git diff --cached -- .squad
+git commit -m "Add Scrum Master to Squad"
+```
+
 Test de nieuwe rol met een korte opdracht:
 
 ```text
@@ -595,6 +690,18 @@ implementatiestappen. Mogelijke voorbeelden:
 **Wat dit oefent:** nieuwe functionaliteit volgt dezelfde spec-first
 werkwijze; de To-Do-use-case blijft leidend totdat de product owner scope
 expliciet wijzigt.
+
+Commit ook deze vervolgfeature pas na de handmatige review en smoke test.
+Stage alleen de appbestanden die bij de feature horen en controleer de staged
+diff, zodat eventuele nieuwe bestanden zichtbaar zijn:
+
+```bash
+git status --short
+git add todo-app
+git diff --cached --stat
+git diff --cached -- todo-app
+git commit -m "Add reviewed To-Do feature"
+```
 
 ## Bronnen
 
