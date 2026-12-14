@@ -20,7 +20,7 @@ de repository bevat geen vooraf gebouwde app of Squad-team.
 
 | Onderwerp | Wat je ermee oefent |
 | --- | --- |
-| **Spec-Driven Development** | Beslis wat je bouwt en hoe je succes herkent vóór de implementatie. |
+| **Spec-Driven Development** | Leg vooraf vast wat de app moet doen en hoe je controleert of die aan de verwachtingen voldoet. |
 | **OpenSpec** | Leg productgedrag vast in reviewbare changes en scenario's. |
 | **Squad** | Verdeel werk over rollen die vanuit de goedgekeurde change samenwerken. |
 | **TanStack Intent** | Vind frameworkinstructies die passen bij de geïnstalleerde versie en laad alleen wat relevant is voor de taak. |

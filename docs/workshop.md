@@ -20,15 +20,6 @@ je verdergaat. Deelnemers zijn product owners: agents stellen voor, maar jij
 bepaalt scope, acceptatiecriteria en goedkeuring. Start Copilot zonder
 `--yolo` en beoordeel tool- en terminaltoestemmingen zelf.
 
-## Workshop in één oogopslag
-
-| Fase | Stappen | Resultaat |
-| --- | --- | --- |
-| 1 · Omgeving | 1–2 | CLI's zijn beschikbaar; OpenSpec en Squad zijn geïnitialiseerd |
-| 2 · Squad samenstellen | 3–4 | Rollen, modelvoorkeuren en verantwoordelijkheden zijn beoordeeld |
-| 3 · Specificeren, bouwen en draaien | 5–9 | Goedgekeurde OpenSpec-change, draaiende app en happy-path-smoketest |
-| 4 · Review en vervolg | 10–12 | Niet-geteste eisen en risico's zijn zichtbaar; product- en teamuitbreidingen zijn optioneel |
-
 ---
 
 # Fase 1 · Omgeving
